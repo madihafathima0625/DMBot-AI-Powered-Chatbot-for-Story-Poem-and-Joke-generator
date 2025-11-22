@@ -1,0 +1,202 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMBot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('/static/images/pinky.jpeg');
+            background-size: cover;
+            background-position: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .chat-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 20px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            padding: 10px;
+            text-align: center;
+            color: #c23f66;
+            font-size: 28px;
+        }
+
+        .chat-box {
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #fdfdfd;
+            width: 100%;
+        }
+
+        .chat-message {
+            padding: 10px;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .user-message {
+            background-color: #5cc3ca;
+            color: #fff;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .bot-message {
+            background-color: #c23f66;
+            color: #fff;
+            align-self: flex-start;
+            margin-right: auto;
+        }
+
+        .input-container {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            width: 85%;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 12%;
+            padding: 10px;
+            background-color: #34d5db;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #239ca0;
+        }
+
+        .chat-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 4px;
+        }
+
+        .chat-box::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <h1>DMBot</h1>
+        <div class="chat-box" id="chat-box"></div>
+
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Type a request (story, poem, joke)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(() => appendMessage(
+                "Welcome to DMBot: An AI powered chatbot for Story, Poem, Joke generator!",
+                "bot"
+            ), 500);
+
+            setTimeout(() => appendMessage("How can I help you?", "bot"), 2500);
+        });
+
+        function appendMessage(message, sender) {
+            const chatBox = document.getElementById('chat-box');
+            const messageContainer = document.createElement('div');
+
+            messageContainer.classList.add('chat-message', sender + '-message');
+            chatBox.appendChild(messageContainer);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            if (sender === 'bot') {
+                typeWriter(message, messageContainer);
+                speakText(message);
+            } else {
+                messageContainer.innerHTML = message.replace(/\n/g, "<br>");
+            }
+        }
+
+        function typeWriter(text, element, speed = 30) {
+            let i = 0;
+            element.innerHTML = "";
+
+            function type() {
+                if (i < text.length) {
+                    const char = text.charAt(i);
+
+                    if (char === "\n") {
+                        element.innerHTML += "<br>";
+                    } else {
+                        element.innerHTML += char;
+                    }
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        function sendMessage() {
+            const userInput = document.getElementById('user-input').value;
+
+            appendMessage(userInput, 'user');
+            document.getElementById('user-input').value = '';
+
+            fetch('/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ input: userInput })
+            })
+            .then(response => response.json())
+            .then(data => appendMessage(data.message, 'bot'));
+        }
+
+        function speakText(text) {
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.lang = "en-US";
+            speech.rate = 1;
+            speech.pitch = 1;
+            window.speechSynthesis.speak(speech);
+        }
+    </script>
+
+</body>
+</html>
