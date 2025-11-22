@@ -143,7 +143,7 @@ def generate():
         elif 'sci-fi' in user_input or 'science fiction' in user_input:
             theme = 'sci-fi'
         elif 'thriller' in user_input:
-            theme = 'thiriller'
+            theme = 'thriller'
         
         response = generate_content('story', theme)
 
@@ -168,3 +168,4 @@ def generate():
 
 if __name__ == '__main__':
     app.run(debug=True)
+
